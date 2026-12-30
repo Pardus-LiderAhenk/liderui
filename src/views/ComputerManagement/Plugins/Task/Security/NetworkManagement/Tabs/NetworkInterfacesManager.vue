@@ -34,7 +34,7 @@
                             placeholder="enp0s3">
                         </InputText>
                         <small v-show="validationForm.name" 
-                            class="p-error">{{ $t('computer.plugins.network_management.network_name_warn') }}
+                            class="p-error">{{ $t('computer.plugins.network_management.' + validationForm.name) }}
                         </small>
                     </div>
                 </div>
@@ -49,7 +49,7 @@
                             placeholder="192.168.*.*">
                         </InputText>
                         <small v-show="validationForm.ipAddress" 
-                            class="p-error">{{ $t('computer.plugins.network_management.ip_address_warn') }}
+                            class="p-error">{{ $t('computer.plugins.network_management.' + validationForm.ipAddress) }}
                         </small>
                     </div>
                 </div>
@@ -60,11 +60,11 @@
                     <div class="p-col-8">
                         <InputText  
                             v-model="networkForm.netmask"
-                            class="p-inputtext-sm"
+                            :class="validationForm.netmask ? 'p-invalid p-inputtext-sm': 'p-inputtext-sm'"
                             placeholder="255.255.*.*">
                         </InputText>
                         <small v-show="validationForm.netmask" 
-                            class="p-error">{{ $t('computer.plugins.network_management.netmask_name_warn') }}
+                            class="p-error">{{ $t('computer.plugins.network_management.' + validationForm.netmask) }}
                         </small>
                     </div>
                 </div>
@@ -75,11 +75,11 @@
                     <div class="p-col-8">
                         <InputText  
                             v-model="networkForm.gateway"
-                            class="p-inputtext-sm" 
+                            :class="validationForm.gateway ? 'p-invalid p-inputtext-sm': 'p-inputtext-sm'"
                             placeholder="192.168.*.*">
                         </InputText>
                         <small v-show="validationForm.gateway" 
-                            class="p-error">{{ $t('computer.plugins.network_management.gateway_name_warn') }}
+                            class="p-error">{{ $t('computer.plugins.network_management.' + validationForm.gateway) }}
                         </small>
                     </div>
                 </div>
@@ -178,6 +178,7 @@
  */
 
 import {FilterMatchMode} from 'primevue/api'
+import { isInterfaceName, isIPv4, isNetmask } from '@/utils/validators'
 import NetworkDetailDialog from '@/views/ComputerManagement/Plugins/Task/Security/NetworkManagement/Tabs/NetworkDetailDialog.vue'
 
 export default {
@@ -278,11 +279,11 @@ export default {
             if (this.validateForm()) {
                 let commandId = "ADD_NETWORK";
                 let parameterMap = {
-                    "ip": this.networkForm.ipAddress,
-					"name": this.networkForm.name,
+                    "ip": this.networkForm.ipAddress.trim(),
+					"name": this.networkForm.name.trim(),
 					"is_active": true,
-					"netmask": this.networkForm.netmask,
-					"gateway": this.networkForm.gateway,
+					"netmask": this.networkForm.netmask.trim(),
+					"gateway": this.networkForm.gateway.trim(),
 					"type": this.type.value
                  };
                 this.$emit("sendNetworkInterfacesTask", parameterMap, commandId);
@@ -314,28 +315,26 @@ export default {
             this.selectedNetwork = null;
         },
 
-        validateForm() {
-            if (!this.networkForm.name.trim()){
-                this.validationForm['name'] = true;
-            } else{
-                delete this.validationForm['name'];
+        /**
+         * sets the translation key of the warning, the same rules are applied by Lider and Ahenk
+         */
+        checkField(field, isValid, emptyWarning, invalidWarning) {
+            let value = this.networkForm[field].trim();
+            if (!value) {
+                this.validationForm[field] = emptyWarning;
+            } else if (!isValid(value)) {
+                this.validationForm[field] = invalidWarning;
+            } else {
+                delete this.validationForm[field];
             }
+        },
+
+        validateForm() {
+            this.checkField('name', isInterfaceName, 'network_name_warn', 'interface_name_invalid');
             if (this.type.value == "STATIC") {
-                if (!this.networkForm.ipAddress.trim()){
-                    this.validationForm['ipAddress'] = true;
-                } else{
-                    delete this.validationForm['ipAddress'];
-                }
-                if (!this.networkForm.netmask.trim()){
-                    this.validationForm['netmask'] = true;
-                } else{
-                    delete this.validationForm['netmask'];
-                }
-                if (!this.networkForm.gateway.trim()){
-                    this.validationForm['gateway'] = true;
-                } else{
-                    delete this.validationForm['gateway'];
-                }
+                this.checkField('ipAddress', isIPv4, 'ip_address_warn', 'ip_address_invalid');
+                this.checkField('netmask', isNetmask, 'netmask_name_warn', 'netmask_invalid');
+                this.checkField('gateway', isIPv4, 'gateway_name_warn', 'gateway_invalid');
             }
             return !Object.keys(this.validationForm).length;
             },
@@ -348,8 +347,8 @@ export default {
                     this.deleteNetworkInterfacesFromTable();
                 } else if (this.message.commandClsId == "ADD_NETWORK"){
                      this.networkInterfacesData.push({
-                        "ipAddress": this.networkForm.ipAddress,
-                        "name": this.networkForm.name,
+                        "ipAddress": this.networkForm.ipAddress.trim(),
+                        "name": this.networkForm.name.trim(),
                         "status": true,
                         "type": this.type.value.toLowerCase(),
                     });

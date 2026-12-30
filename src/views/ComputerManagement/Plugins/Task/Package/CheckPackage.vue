@@ -33,7 +33,7 @@
                         placeholder="ahenk"
                     />
                      <small v-if="validationPackageName" class="p-error">
-                        {{$t('computer.plugins.check_package.package_name_warn')}}
+                        {{$t('computer.plugins.check_package.' + validationPackageName)}}
                     </small>
                 </div>
                 <div class="p-field p-col-12 p-md-6">
@@ -99,6 +99,7 @@
 
 import {FilterMatchMode} from 'primevue/api';
 import { mapGetters } from "vuex"
+import { isPackageName } from "@/utils/validators"
 
 export default {
   props: {
@@ -155,12 +156,16 @@ export default {
 
     sendTaskCheckPackage(commandId){
         if (!this.packageName.trim()) {
-            this.validationPackageName = true;
+            this.validationPackageName = "package_name_warn";
+            return;
+        }
+        if (!isPackageName(this.packageName.trim())) {
+            this.validationPackageName = "package_name_invalid";
             return;
         }
         this.task.commandId = commandId;
         this.task.parameterMap = {
-            "packageName": this.packageName,
+            "packageName": this.packageName.trim(),
             "packageVersion": this.version,
             "packageResult": this.result
         };

@@ -230,6 +230,12 @@
               <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
               <div class="p-col-4"><b>{{ $t("computer.agent_info.agent_version") }}</b></div>
               <div class="p-col-8">{{ getPropertyValue(selectedAgentInfo.properties, "agentVersion") }}</div>
+                <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
+                <div class="p-col-4"><b>{{$t('reports.detailed_agent_report.created_by')}}</b></div>
+                <div class="p-col-8">{{ selectedAgentInfo.createdBy }}</div>
+                <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
+                <div class="p-col-4"><b>{{$t('reports.detailed_agent_report.updated_by')}}</b></div>
+                <div class="p-col-8">{{ selectedAgentInfo.updatedBy }}</div>
               <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
               <div class="p-col-4"><b>{{ $t("computer.agent_info.created_date") }}</b></div>
               <div class="p-col-8">{{ selectedAgentInfo.createDate }}</div>
@@ -456,6 +462,7 @@ import TreeComponent from '@/components/Tree/TreeComponent.vue';
 import { computerManagementService } from "../../../../../services/ComputerManagement/ComputerManagement.js";
 import { taskService } from '../../../../../services/Task/TaskService.js';
 import { userService } from "../../../../../services/Settings/UserService";
+import { parseDiskList } from "@/utils/agentData";
 
 export default {
 
@@ -770,15 +777,8 @@ export default {
         {
           'label': this.$t('computer.agent_info.modified_date'),
           'value': this.selectedLiderNode.modifyDateStr,
-        },
-        {
-          'label': this.$t('computer.agent_info.creator_name'),
-          'value': this.selectedLiderNode.attributes.creatorsName,
-        },
-        {
-          'label': this.$t('computer.agent_info.modifier_name'),
-          'value': this.selectedLiderNode.attributes.modifiersName,
-        });
+        }
+      );
       this.selectedLiderNode.attributesMultiValues.objectClass.map(oclas => {
         nodeData.push({
           'label': this.$t('computer.agent_info.objectclass'),
@@ -804,10 +804,10 @@ export default {
 
     getDiskValue(){
         let diskList = [];
-        let diskValueList = this.getPropertyValue(this.selectedAgentInfo.properties,"hardware.disk.ssd.info") || [];
-        diskValueList = eval(diskValueList);
-        let hddValueList = this.getPropertyValue(this.selectedAgentInfo.properties,"hardware.disk.hdd.info") || [];
-        hddValueList = eval(hddValueList);
+        let diskValueList = this.getPropertyValue(this.selectedAgentInfo.properties,"hardware.disk.ssd.info");
+        diskValueList = parseDiskList(diskValueList);
+        let hddValueList = this.getPropertyValue(this.selectedAgentInfo.properties,"hardware.disk.hdd.info");
+        hddValueList = parseDiskList(hddValueList);
 
         diskList = diskList.concat(diskValueList);
         diskList = diskList.concat(hddValueList);

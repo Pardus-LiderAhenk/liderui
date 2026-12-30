@@ -37,24 +37,29 @@
                 @update-profile="updateProfile">
                 <template #default>
                     <div class="p-fluid p-grid p-field p-formgrid">
-                        <div class="p-field p-col-12 p-md-3">
+                        <div class="p-field p-col-12 p-md-4">
                             <label for="icon">USB</label>
                             <Dropdown v-model="storage" :options="options" showClear="true"
                                 optionLabel="name" optionValue="value" :placeholder="$t('policy_management.profile.usb.select')"/>
                         </div>
-                        <div class="p-field p-col-12 p-md-3">
+                        <div class="p-field p-col-12 p-md-4">
                             <label for="icon">{{$t('policy_management.profile.usb.printer')}}</label>
                             <Dropdown v-model="printer" :options="options" showClear="true"
                                 optionLabel="name" optionValue="value" :placeholder="$t('policy_management.profile.usb.select')"/>
                         </div>
-                        <div class="p-field p-col-12 p-md-3">
+                        <div class="p-field p-col-12 p-md-4">
+                            <label for="icon">{{$t('policy_management.profile.usb.mouse_keyboard')}}</label>
+                            <Dropdown v-model="mouseKeyboard" :options="options" showClear="true"
+                                optionLabel="name" optionValue="value" :placeholder="$t('policy_management.profile.usb.select')"/>
+                        </div>
+                        <div class="p-field p-col-12 p-md-4">
                             <label for="icon">{{$t('policy_management.profile.usb.webcam')}}</label>
                             <Dropdown v-model="webcam" :options="options" showClear="true"
                                 optionLabel="name" optionValue="value" :placeholder="$t('policy_management.profile.usb.select')"/>
                         </div>
-                        <div class="p-field p-col-12 p-md-3">
-                            <label for="icon">{{$t('policy_management.profile.usb.mouse_keyboard')}}</label>
-                            <Dropdown v-model="mouseKeyboard" :options="options" showClear="true"
+                        <div class="p-field p-col-12 p-md-4">
+                            <label for="icon">{{$t('policy_management.profile.usb.microphone')}}</label>
+                            <Dropdown v-model="microphone" :options="options" showClear="true"
                                 optionLabel="name" optionValue="value" :placeholder="$t('policy_management.profile.usb.select')"/>
                         </div>
                     </div>
@@ -166,6 +171,7 @@ export default {
             printer: null,
             webcam: null,
             mouseKeyboard: null,
+            microphone: null,
             type: "whitelist",
             items: [],
             usbItemDialog: false,
@@ -201,7 +207,9 @@ export default {
             this.printer = null;
             this.webcam = null;
             this.mouseKeyboard = null;
+            this.microphone = null;
             this.type = "whitelist";
+            this.profileData = {};
         },
 
         saveProfile() {
@@ -219,6 +227,14 @@ export default {
         },
 
         editProfile(data) {
+            this.storage = null;
+            this.printer = null;
+            this.webcam = null;
+            this.mouseKeyboard = null;
+            this.microphone = null;
+            this.items = [];
+            this.profileData = {};
+
             if (data) {
                 for (var key of Object.keys(data.profileData)) {
                     if (key == "storage") {
@@ -232,6 +248,9 @@ export default {
                     }
                     if (key == "mouseKeyboard") {
                         this.mouseKeyboard = data.profileData[key];
+                    }
+                    if (key == "microphone") {
+                        this.microphone = data.profileData[key];
                     }
                     if (key == "items") {
                         this.items = data.profileData[key];
@@ -258,6 +277,8 @@ export default {
         },
 
         getProfileData() {
+            this.profileData = {};
+
             if(this.storage) {
                 this.profileData.storage = this.storage;
             }           
@@ -269,6 +290,9 @@ export default {
             }
             if(this.mouseKeyboard) {
                 this.profileData.mouseKeyboard = this.mouseKeyboard;
+            }
+            if(this.microphone) {
+                this.profileData.microphone = this.microphone;
             }
             if(this.items.length > 0) {
                 this.profileData.items = this.items;

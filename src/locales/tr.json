@@ -26,6 +26,7 @@
     },
     "login": {
         "title": "Liderahenk Giriş",
+        "insecure_connection": "Bağlantınız şifrelenmiyor. Parolanız ağda okunabilir. Yöneticinizden HTTPS'i etkinleştirmesini isteyin.",
         "username":"Kullanıcı Adı",
         "password":"Parola",
         "username_warn":"Kullanıcı adı boş bırakılamaz",
@@ -389,6 +390,7 @@
                 "table_empty_message":"Paket bulunamadı",
                 "search":"Ara",
                 "package_name_warn": "Paket adı boş bırakılamaz",
+                "package_name_invalid": "Paket adı geçersiz karakter içeriyor.",
                 "export":"Dışa Aktar",
                 "installed": "Paket yüklü",
                 "uninstalled": "Paket yüklü değil",
@@ -464,6 +466,12 @@
                 "gateway": "Gateway",
                 "netmask_name_warn": "Netmask adresi boş bırakılamaz",
                 "gateway_name_warn": "Gateway adresi boş bırakılamaz",
+                "interface_name_invalid": "Ağ arayüzü adı geçersiz.",
+                "ip_address_invalid": "IP adresi geçersiz.",
+                "netmask_invalid": "Ağ maskesi geçersiz.",
+                "gateway_invalid": "Ağ geçidi geçersiz.",
+                "hostname_invalid": "Makine adı geçersiz.",
+                "domain_name_invalid": "Etki alanı adı geçersiz.",
                 "service_name": "Servis Adı",
                 "protocol": "Protokol",
                 "port": "Port",
@@ -481,6 +489,7 @@
                 "usb": "USB",
                 "printer": "Yazıcı",
                 "webcam": "Web Kamerası",
+                "microphone": "Mikrofon",
                 "mouse_keyboard": "Fare-Klavye",
                 "allow": "İzin Ver",
                 "block":"Engelle",
@@ -502,7 +511,8 @@
                 "allowed": "İzin Verili",
                 "add_usb": "USB Ekle",
                 "white_list":"Beyaz Liste",
-                "black_list":"Kara Liste"
+                "black_list":"Kara Liste",
+                "list_device_rules":"Aygıt Yönetimi Kurallarını Listele"
             },
             "security": {
                 "error_plugin_task_list" : "Görev listesi eklentisi getirilirken hata oluştu",
@@ -953,7 +963,13 @@
                 "active_directory_hostname":"AD Host Adresi",
                 "ssl_certification":"SSL Kullan",
                 "tls_certification":"TLS Kullan",
-                "use_certification":"Sertifika Kullan",
+                "use_certification":"Her Sertifikaya Güven (önerilmez)",
+                "ad_ca_certificate":"AD'nin CA Sertifikası (PEM)",
+                "ad_ca_certificate_help":"AD'nin sertifikasını imzalayan CA'yı ve varsa ara CA'ları yapıştırın. Verilirse AD'nin sertifikası bu CA ile ve \"AD Host Adresi\"ne (boşsa IP adresine) göre doğrulanır; \"Her Sertifikaya Güven\" kullanılmaz.",
+                "ad_plain_warning":"AD'ye şifresiz bağlanılıyor: AD yönetici parolası ağda açık gider. SSL (636) ya da TLS seçip AD'nin CA sertifikasını girin.",
+                "ad_unverified_warning":"AD'nin sertifikası doğrulanmıyor: araya giren biri AD yönetici parolasını görebilir. AD'nin CA sertifikasını girin.",
+                "ad_ca_invalid":"AD'nin CA sertifikası okunamadı: PEM biçiminde (-----BEGIN CERTIFICATE----- ile başlayan) bir ya da daha çok sertifika girin.",
+                "ad_certificate_failed":"AD'nin sertifikası doğrulanamadı: CA sertifikasını ve \"AD Host Adresi\"nin sertifikadaki adla aynı olduğunu denetleyin.",
                 "save":"Değişiklikleri Kaydet",
                 "yes":"Evet",
                 "no":"Hayır",
@@ -1632,7 +1648,7 @@
             },
             "usb":{
                 "usb_add":"USB Ekle",
-                "usb_güncelle":"USB Güncelle",
+                "usb_update":"USB Güncelle",
                 "manufacturer":"Üretici Firma",
                 "model":"Model",
                 "serial_number":"Seri Numarası",
@@ -1640,6 +1656,7 @@
                 "printer":"Yazıcı",
                 "webcam":"Web Kamerası",
                 "mouse_keyboard":"Fare-Klavye",
+                "microphone":"Mikrofon",
                 "white_list":"Beyaz Liste Oluştur",
                 "black_list":"Kara Liste Oluştur",
                 "white_list_add":"Beyaz Liste Ekle",
@@ -1649,6 +1666,7 @@
                 "allow":"İzin Ver",
                 "not_allow":"İzin verme",
                 "enter_at_least_one_setting":"En az bir tane ayar giriniz",
+                "enter_at_least_one_usb_setting":"En az bir tane USB ayarı giriniz",
                 "white_black_list_warning":"Üretici firma, model ya da seri numarası alanlarından en az bir tanesi girilmelidir",
                 "select":"Seç"
             },
@@ -1885,9 +1903,9 @@
             "passive":"Pasif",
             "an_error_occurred_while_creating_the_computer_group": "Grup oluşturulurken hata oluştu",
             "dn_information":"DN",
-            "active_or_passive":"Aktif/Pasif"            
-
-
+            "active_or_passive":"Aktif/Pasif",
+            "created_by":"Oluşturan",
+            "updated_by":"Güncelleyen"
         },
         "task_report":{
             "task_report":"Çalıştırılan Görev Raporu",
@@ -2109,6 +2127,7 @@
             "update_informations":"Bilgileri Güncelle",
             "information_has_been_successfully_updated":"Bilgiler başarıyla güncellendi.",
             "change_user_info_confirm_message":"Kullanıcı bilgileri güncellenecektir, emin misiniz?",
+            "mail_change_needs_password":"E-posta adresini değiştirmek için mevcut parolanızı giriniz.",
             "error_profile_update": "Kullanıcı bilgileri güncellenirken hata oluştu. Tekrar deneyiniz.",
             "error_417_profile_update": "Kullanıcı bilgileri güncellenirken beklenmedik bir hata oluştu. Hata kodu : 417",
             "error_get_profile": "Kullanıcının profil bilgileri getirilirken hata oluştu. Tekrar deneyiniz",

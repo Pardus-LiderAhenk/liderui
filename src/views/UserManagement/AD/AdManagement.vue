@@ -45,11 +45,13 @@
         @close-ad-dialog="modals.addUserDialog = false">
     </add-user-dialog>
 
+    <!-- AD users are no longer copied to LDAP
     <give-console-access-dialog
         :giveConsoleAccessDialog="modals.giveConsoleAccessDialog"
         :selectedNode="selectedNode"
         @close-ad-dialog="modals.giveConsoleAccessDialog = false">
     </give-console-access-dialog>
+    -->
 
     <delete-node-dialog
         :deleteNodeDialog="modals.deleteNodeDialog"
@@ -58,17 +60,21 @@
         @close-ad-dialog="modals.deleteNodeDialog = false">
     </delete-node-dialog>
 
+    <!-- AD users are no longer copied to LDAP
     <user-synchronization-dialog v-if="modals.userSyncDialog"
         :userSyncDialog="modals.userSyncDialog"
         :selectedNode="selectedNode"
         @close-ad-dialog="modals.userSyncDialog = false">
     </user-synchronization-dialog>
+    -->
 
+    <!-- AD users are no longer copied to LDAP
     <group-synchronization-dialog v-if="modals.groupSyncDialog"
         :groupSyncDialog="modals.groupSyncDialog"
         :selectedNode="selectedNode"
         @close-ad-dialog="modals.groupSyncDialog = false">
     </group-synchronization-dialog>
+    -->
      <!--Context menu Dialog END -->
 
     <div class="p-grid ad-management">
@@ -153,10 +159,10 @@ import AddGroupDialog from './Dialogs/AddGroupDialog.vue';
 import AddUserToSelectedGroupDialog from './Dialogs/AddUserToSelectedGroupDialog.vue';
 import AddSelectedUserToGroupDialog from './Dialogs/AddSelectedUserToGroupDialog.vue';
 import AddUserDialog from './Dialogs/AddUserDialog.vue';
-import GiveConsoleAccessDialog from './Dialogs/GiveConsoleAccessDialog.vue';
+// import GiveConsoleAccessDialog from './Dialogs/GiveConsoleAccessDialog.vue';
 import DeleteNodeDialog from './Dialogs/DeleteNodeDialog.vue';
-import UserSynchronizationDialog from './Dialogs/UserSynchronizationDialog.vue'
-import GroupSynchronizationDialog from './Dialogs/GroupSynchronizationDialog.vue'
+// import UserSynchronizationDialog from './Dialogs/UserSynchronizationDialog.vue'
+// import GroupSynchronizationDialog from './Dialogs/GroupSynchronizationDialog.vue'
 import { adManagementService } from '../../../services/UserManagement/AD/AdManagement.js'
 import {roleManagement} from "../../../services/Roles/RoleManagement"
 
@@ -211,10 +217,10 @@ export default {
                 addMemberDialog: false,
                 addSelectedUserDialog: false,
                 addUserDialog: false,
-                giveConsoleAccessDialog: false,
+                // giveConsoleAccessDialog: false,
                 deleteNodeDialog: false,
-                userSyncDialog: false,
-                groupSyncDialog: false
+                // userSyncDialog: false,
+                // groupSyncDialog: false
             },
             filters: {
                 'global': {value: null, matchMode: FilterMatchMode.CONTAINS}
@@ -232,10 +238,10 @@ export default {
         AddSelectedUserToGroupDialog,
         AddUserDialog,
         GroupManagement,
-        GiveConsoleAccessDialog,
+        // GiveConsoleAccessDialog,
         DeleteNodeDialog,
-        UserSynchronizationDialog,
-        GroupSynchronizationDialog,
+        // UserSynchronizationDialog,
+        // GroupSynchronizationDialog,
     },
     
     created() {
@@ -332,16 +338,16 @@ export default {
                                     icon:'pi pi-list', 
                                     command: () => {this.showNodeDetailDialog = true}
                                 },
-                                {
-                                    label: this.$t('user_management.ad.sync_selected_user'), 
-                                    icon:'pi pi-replay', 
-                                    command: () => {this.modals.userSyncDialog = true}
-                                },
-                                {
-                                    label: this.$t('user_management.ad.sync_selected_group'), 
-                                    icon:'pi pi-replay', 
-                                    command: () => {this.modals.groupSyncDialog = true}
-                                },
+                                // {
+                                    // label: this.$t('user_management.ad.sync_selected_user'), 
+                                    // icon:'pi pi-replay', 
+                                    // command: () => {this.modals.userSyncDialog = true}
+                                // },
+                                // {
+                                    // label: this.$t('user_management.ad.sync_selected_group'), 
+                                    // icon:'pi pi-replay', 
+                                    // command: () => {this.modals.groupSyncDialog = true}
+                                // },
                             ]
                         }
                     }
@@ -382,18 +388,18 @@ export default {
                             {
                                 label: this.$t('user_management.node_detail'), 
                                 icon:'pi pi-list', 
-                                command: () => {this.userSyncDialog = true}
+                                command: () => {this.showNodeDetailDialog = true}
                             },
-                            {
-                                label: this.$t('user_management.ad.sync_selected_user'), 
-                                icon:'pi pi-replay', 
-                                command: () => {this.modals.userSyncDialog = true}
-                            },
-                            {
-                                label: this.$t('user_management.ad.sync_selected_group'), 
-                                icon:'pi pi-replay', 
-                                command: () => {this.modals.groupSyncDialog = true}
-                            },
+                            // {
+                                // label: this.$t('user_management.ad.sync_selected_user'), 
+                                // icon:'pi pi-replay', 
+                                // command: () => {this.modals.userSyncDialog = true}
+                            // },
+                            // {
+                                // label: this.$t('user_management.ad.sync_selected_group'), 
+                                // icon:'pi pi-replay', 
+                                // command: () => {this.modals.groupSyncDialog = true}
+                            // },
                         ]
                     }
                     break
@@ -405,11 +411,11 @@ export default {
                                 icon: 'pi pi-list', 
                                 command: () => {this.showNodeDetailDialog = true}
                             },
-                            {
-                                label: this.$t('user_management.ad.give_console_access'), 
-                                icon:"pi pi-check-square", 
-                                command: () => {this.modals.giveConsoleAccessDialog = true}
-                            },
+                            // {
+                                // label: this.$t('user_management.ad.give_console_access'), 
+                                // icon:"pi pi-check-square", 
+                                // command: () => {this.modals.giveConsoleAccessDialog = true}
+                            // },
                             {
                                 label: this.$t('user_management.ad.add_to_group'), 
                                 icon:"pi pi-plus", 
@@ -431,11 +437,11 @@ export default {
                                 icon:'pi pi-list', 
                                 command: () => {this.showNodeDetailDialog = true}
                             },
-                            {
-                                label: this.$t('user_management.ad.sync_selected_user'), 
-                                icon:'pi pi-replay', 
-                                command: () => {this.modals.userSyncDialog = true}
-                            },
+                            // {
+                                // label: this.$t('user_management.ad.sync_selected_user'), 
+                                // icon:'pi pi-replay', 
+                                // command: () => {this.modals.userSyncDialog = true}
+                            // },
                         ]
                     }
                     break
@@ -474,16 +480,16 @@ export default {
                                 icon:'pi pi-list', 
                                 command: () => {this.showNodeDetailDialog = true}
                             },
-                            {
-                                label: this.$t('user_management.ad.sync_selected_user'), 
-                                icon:'pi pi-replay', 
-                                command: () => {this.modals.userSyncDialog = true}
-                            },
-                            {
-                                label: this.$t('user_management.ad.sync_selected_group'), 
-                                icon:'pi pi-replay', 
-                                command: () => {this.modals.groupSyncDialog = true}
-                            },
+                            // {
+                                // label: this.$t('user_management.ad.sync_selected_user'), 
+                                // icon:'pi pi-replay', 
+                                // command: () => {this.modals.userSyncDialog = true}
+                            // },
+                            // {
+                                // label: this.$t('user_management.ad.sync_selected_group'), 
+                                // icon:'pi pi-replay', 
+                                // command: () => {this.modals.groupSyncDialog = true}
+                            // },
                         ]
                     }
                     break
@@ -515,11 +521,11 @@ export default {
                                 icon:'pi pi-list', 
                                 command: () => {this.showNodeDetailDialog = true}
                             },
-                            {
-                                label: this.$t('user_management.ad.sync_selected_group'), 
-                                icon:'pi pi-replay', 
-                                command: () => {this.modals.groupSyncDialog = true}
-                            },
+                            // {
+                                // label: this.$t('user_management.ad.sync_selected_group'), 
+                                // icon:'pi pi-replay', 
+                                // command: () => {this.modals.groupSyncDialog = true}
+                            // },
                         ]
                     }
                 }

@@ -21,7 +21,7 @@
                             placeholder="192.168.*.*">
                         </InputText>
                         <small v-if="validationForm.ipAddress" class="p-error">
-                            {{$t('computer.plugins.network_management.ip_address_warn')}}
+                            {{$t('computer.plugins.network_management.' + validationForm.ipAddress)}}
                         </small>
                     </div>
                     <div class="p-field p-col-12 p-md-6">
@@ -33,7 +33,7 @@
                             placeholder="liderahenk.org.tr">
                         </InputText>
                         <small v-if="validationForm.hostname" class="p-error">
-                            {{$t('computer.plugins.network_management.domain_name_warn')}}
+                            {{$t('computer.plugins.network_management.' + validationForm.hostname)}}
                         </small>
                     </div>
                 </div>
@@ -131,6 +131,7 @@
 
 import {FilterMatchMode} from 'primevue/api';
 import NetworkDetailDialog from '@/views/ComputerManagement/Plugins/Task/Security/NetworkManagement/Tabs/NetworkDetailDialog.vue'
+import { isIP, isHostnameList } from '@/utils/validators'
 
 export default {
 
@@ -209,8 +210,8 @@ export default {
             if (this.validateForm()) {
                 let commandId = "ADD_HOST";
                 let parameterMap = {
-                    "ip": this.hostForm.ipAddress,
-                    "hostname": this.hostForm.hostname,
+                    "ip": this.hostForm.ipAddress.trim(),
+                    "hostname": this.hostForm.hostname.trim(),
                     "is_active": true
                  };
                 this.$emit("sendHostTask", parameterMap, commandId);
@@ -242,17 +243,23 @@ export default {
             this.selectedHost = null;
         },
 
+        /**
+         * sets the translation key of the warning, the same rules are applied by Lider and Ahenk
+         */
+        checkField(field, isValid, emptyWarning, invalidWarning) {
+            let value = this.hostForm[field].trim();
+            if (!value) {
+                this.validationForm[field] = emptyWarning;
+            } else if (!isValid(value)) {
+                this.validationForm[field] = invalidWarning;
+            } else {
+                delete this.validationForm[field];
+            }
+        },
+
         validateForm() {
-            if (!this.hostForm.hostname.trim()){
-                this.validationForm['hostname'] = true;
-            } else{
-                delete this.validationForm['hostname'];
-            }
-            if (!this.hostForm.ipAddress.trim()){
-                this.validationForm['ipAddress'] = true;
-            } else{
-                delete this.validationForm['ipAddress'];
-            }
+            this.checkField('hostname', isHostnameList, 'domain_name_warn', 'hostname_invalid');
+            this.checkField('ipAddress', isIP, 'ip_address_warn', 'ip_address_invalid');
             return !Object.keys(this.validationForm).length;
             },
         },
@@ -264,8 +271,8 @@ export default {
                     this.deleteHostFromTable();
                 } else if (this.message.commandClsId == "ADD_HOST"){
                      this.hostData.push({
-                        "ipAddress": this.hostForm.ipAddress,
-                        "hostname": this.hostForm.hostname,
+                        "ipAddress": this.hostForm.ipAddress.trim(),
+                        "hostname": this.hostForm.hostname.trim(),
                         "status": true
                     });
                     this.hostForm.hostname = '';

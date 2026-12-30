@@ -140,17 +140,16 @@ export default {
       if (this.selectedSetting.key == "OpenLDAP") {
         this.task.commandId = "EXECUTE_LDAP_LOGIN";
         var agentDn = null;
-        var agentPassword = null;
         
         if (this.selectedLiderNode != null && this.selectedLiderNode.type == "AHENK") {
           agentDn = this.selectedLiderNode.attributes.entryDN;
-          agentPassword = this.selectedLiderNode.attributes.userPassword;
         }
+        // LDAP keeps only a digest of the agent password: ahenk takes its own from ahenk.conf
         this.task.parameterMap = {
           "server-address": this.ldapServer,
 					"dn": this.ldapRootDn,
 					"admin-dn": agentDn,
-					"admin-password": agentPassword,
+					"admin-password": null,
 					"disableLocalUser": this.disableLocalUser
         }
       } else if (this.selectedSetting.key == "AD") {

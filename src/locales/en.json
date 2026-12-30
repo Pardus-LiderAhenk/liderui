@@ -26,6 +26,7 @@
     },
     "login": {
         "title": "Liderahenk Login",
+        "insecure_connection": "Your connection is not encrypted. Your password can be read on the network. Ask your administrator to enable HTTPS.",
         "username":"Username",
         "password":"Password",
         "username_warn":"Username is not available",
@@ -391,6 +392,7 @@
                 "table_empty_message":"Package not found",
                 "search":"Search",
                 "package_name_warn": "Package name is not available",
+                "package_name_invalid": "Package name contains invalid characters.",
                 "export":"Export",
                 "installed": "Package installed",
                 "uninstalled": "Package uninstalled",
@@ -468,6 +470,12 @@
                 "gateway": "Gateway",
                 "netmask_name_warn": "Netmask address name is not available",
                 "gateway_name_warn": "Gateway address is not available",
+                "interface_name_invalid": "Network interface name is invalid.",
+                "ip_address_invalid": "IP address is invalid.",
+                "netmask_invalid": "Netmask is invalid.",
+                "gateway_invalid": "Gateway is invalid.",
+                "hostname_invalid": "Host name is invalid.",
+                "domain_name_invalid": "Domain name is invalid.",
                 "service_name": "Service Nane",
                 "protocol": "Protocol",
                 "port": "Port",
@@ -485,6 +493,7 @@
                 "usb": "USB",
                 "printer": "Pinter",
                 "webcam": "Webcam",
+                "microphone": "Microphone",
                 "mouse_keyboard": "Mouse-Keyboard",
                 "allow": "Allow",
                 "block":"Block",
@@ -506,7 +515,8 @@
                 "allowed": "Allowed",
                 "add_usb": "Add USB",
                 "white_list":"White List",
-                "black_list":"Black List"
+                "black_list":"Black List",
+                "list_device_rules":"List Device Rules"
             },
             "security": {
                 "error_plugin_task_list" : "An error occurred while fetching the task list plugin.",
@@ -959,7 +969,13 @@
                 "active_directory_hostname":"Active Directory Hostname",
                 "ssl_certification":"SSL Activation",
                 "tls_certification":"TLS Activation",
-                "use_certification":"Certification Activation",
+                "use_certification":"Trust Any Certificate (not recommended)",
+                "ad_ca_certificate":"CA Certificate of AD (PEM)",
+                "ad_ca_certificate_help":"Paste the CA that signs the certificate of AD, and intermediate CAs if any. When given, the certificate of AD is verified with this CA for the \"Active Directory Hostname\" (the IP address when it is empty); \"Trust Any Certificate\" is not used.",
+                "ad_plain_warning":"AD is reached without encryption: the AD administrator password crosses the network in clear text. Choose SSL (636) or TLS and give the CA certificate of AD.",
+                "ad_unverified_warning":"The certificate of AD is not verified: someone in between can see the AD administrator password. Give the CA certificate of AD.",
+                "ad_ca_invalid":"The CA certificate of AD could not be read: give one or more certificates in PEM form (starting with -----BEGIN CERTIFICATE-----).",
+                "ad_certificate_failed":"The certificate of AD could not be verified: check the CA certificate and that the \"Active Directory Hostname\" is the name in the certificate.",
                 "save":"Save",
                 "yes":"Yes",
                 "no":"No",
@@ -1651,6 +1667,7 @@
                 "printer":"Printer",
                 "webcam":"Webcam",
                 "mouse_keyboard":"Mouse & Keyboard",
+                "microphone":"Microphone",
                 "white_list":"Create White List",
                 "black_list":"Create Black List",
                 "white_list_add":"White List Add",
@@ -1660,6 +1677,7 @@
                 "allow":"Able",
                 "not_allow":"Disable",
                 "enter_at_least_one_setting":"Enter at least one setting",
+                "enter_at_least_one_usb_setting":"Enter at least one USB setting",
                 "white_black_list_warning":"At least one of the manufacturer, model or serial number fields must be entered.",
                 "select":"Select"
 
@@ -1888,8 +1906,9 @@
             "active":"Active",
             "passive":"Passive",
             "dn_information":"DN",
-            "active_or_passive":"Active/Passive" 
-
+            "active_or_passive":"Active/Passive",
+            "created_by":"Created By",
+            "updated_by":"Updated By"
         },
         "task_report":{
             "task_report":"Task Report",
@@ -2111,6 +2130,7 @@
             "update_informations":"Update Informations",
             "information_has_been_successfully_updated":"Information has been successfully updated.",
             "change_user_info_confirm_message": "User information will be updated, are you sure?",
+            "mail_change_needs_password":"Enter your current password to change the e-mail address.",
             "error_profile_update": "An error occurred while updating user information. Try again.",
             "error_417_profile_update": "An unexpected error occurred while updating user information. Error code : 417",
             "error_get_profile": "An error occurred while fetching the user's profile information. Try again",

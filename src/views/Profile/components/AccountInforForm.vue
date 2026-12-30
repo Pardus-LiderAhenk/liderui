@@ -68,6 +68,7 @@ export default {
             oldPassword:null,
             newPassword:null,
             newPasswordAgain:null,
+            changingPassword: false,
             validationOldPassword: false,
             oldPasswordMessage: this.$t('profile.account_security.please_write_your_old_password'),
             showDialog: false
@@ -100,36 +101,43 @@ export default {
             this.showDialog = true;
         },
 
-        changePassword() {
-            let params = new FormData();
-            params.append("uid", this.user.uid);
-            params.append("userPassword", this.oldPassword);
-            axios.post("/api/lider-console/matches-password", params).then((response) => {
-                if (response.data) {
-                    axios.post("/api/lider-console/update-password", {
-                        distinguishedName: this.user.distinguishedName,
-                        userPassword: this.newPassword
-                    }).then((rsp) => {
-                        this.oldPassword = null;
-                        this.newPassword = null;
-                        this.$refs.password.setPasswordForm('', '');
-                        this.$toast.add({
-                            severity:'success', 
-                            detail: this.$t('profile.account_security.password_successfully_update'),
-                            summary:this.$t("computer.task.toast_summary"), 
-                            life: 3000
-                        });
-                        setTimeout(() => {
-                            const currentUser = this.$store.getters.getUser;
-                            this.$store.dispatch("logout", { username: currentUser?.uid }).then(() => this.$router.push("/login")).catch(err => console.log(err))
-                        }, 3000);
-                    });
-                } else {
+        async changePassword() {
+            if (this.changingPassword) return;
+            this.changingPassword = true;
+            this.showDialog = false;
+            try {
+                await axios.post("/api/lider-console/update-password", {
+                    distinguishedName: this.user.distinguishedName,
+                    currentPassword: this.oldPassword,
+                    userPassword: this.newPassword
+                });
+            } catch (error) {
+                if (error.response?.status === 403) {
                     this.validationOldPassword = true;
                     this.oldPasswordMessage = this.$t('profile.account_security.your_old_password_is_wrong');
+                } else {
+                    this.$toast.add({
+                        severity: 'error',
+                        summary: this.$t('settings.console_user_settings.error'),
+                        life: 3000
+                    });
                 }
+                return;
+            } finally {
+                this.changingPassword = false;
+            }
+
+            this.oldPassword = null;
+            this.newPassword = null;
+            this.$refs.password.setPasswordForm('', '');
+            this.$toast.add({
+                severity: 'success',
+                detail: this.$t('profile.account_security.password_successfully_update'),
+                summary: this.$t('computer.task.toast_summary'),
+                life: 3000
             });
-            this.showDialog = false;
+            // The logout action clears the local session even when the server has expired it.
+            await this.$store.dispatch("logout").catch(() => {});
         }
     },
 

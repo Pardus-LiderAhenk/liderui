@@ -6,6 +6,7 @@ module.exports = {
   },
   moduleFileExtensions: ['js', 'json', 'vue'],
   moduleNameMapper: {
+    '\\.(png|jpe?g|gif|svg|ico|css|scss)$': '<rootDir>/tests/fileMock.js',
     '^@/(.*)$': '<rootDir>/src/$1'
   }
 }

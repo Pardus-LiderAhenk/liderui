@@ -23,7 +23,7 @@
         <resource-usage v-if="resourceUsageState && isExistPrivilege('ROLE_RESOURCE_USAGE')" class="plugin-card" :pluginTask="pluginTaskResourceUsage"></resource-usage>
         <file-management v-if="fileManagementState && isExistPrivilege('ROLE_FILE_MANAGEMENT')" class="plugin-card" :pluginTask="pluginTaskFileManagement"></file-management>
         <file-transfer v-if="fileTransferState && isExistPrivilege('ROLE_FILE_TRANSFER')" class="plugin-card" :pluginTask="pluginTaskFileTransfer"></file-transfer>
-        <conky v-if="conkyState && isExistPrivilege('EXECUTE_CONKY')" class="plugin-card" :pluginTask="pluginTaskConky"></conky>
+        <conky v-if="conkyState && isExistPrivilege('ROLE_CONKY')" class="plugin-card" :pluginTask="pluginTaskConky"></conky>
       </div>
     </div>
   </div>

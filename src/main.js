@@ -81,15 +81,23 @@ axios.interceptors.response.use(
         if (typeof response.data === 'string' || response.data instanceof String) {
             if (response.data.startsWith("<!DOCTYPE html>" || response.data == "logout")) {
                 const currentUser = store.getters.getUser;
-                store.dispatch("logout", { username: currentUser?.uid }).then(() => this.$router.push("/login") ).catch(err => console.log(err))
+                store.dispatch("logout", { username: currentUser?.uid }).then(() => router.push("/login") ).catch(err => console.log(err))
             }
         }
         return response;
     },
     async (error) => {
-        const originalRequest = error.config;
+        const originalRequest = error.config || {};
+        const status = error?.response?.status;
+        const requestUrl = originalRequest?.url || '';
 
-        if (error.response.status === 401 && !originalRequest._retry && !originalRequest.url.includes('/api/auth/refresh-token')) {
+        if (
+            status === 401 &&
+            !originalRequest._retry &&
+            !requestUrl.includes('/api/auth/refresh-token') &&
+            !requestUrl.includes('/api/auth/logout') &&
+            !requestUrl.includes('/api/auth/signin')
+        ) {
             originalRequest._retry = true;
 
             if (isRefreshing) {
@@ -128,20 +136,20 @@ axios.interceptors.response.use(
 
                 processQueue(refreshError, null);
                 const currentUser = store.getters.getUser;
-                store.dispatch("logout", { username: currentUser?.uid }).then(() => this.$router.push("/login")).catch(err => console.log(err));
+                store.dispatch("logout", { username: currentUser?.uid }).then(() => router.push("/login")).catch(err => console.log(err));
                 return Promise.reject(refreshError);
             } finally {
                 isRefreshing = false;
             }
         }
 
-        if (error.response.status === 404 && error.response.data.path == "/index.html") {
+        if (status === 404 && error?.response?.data?.path == "/index.html") {
             const currentUser = store.getters.getUser;
-            store.dispatch("logout", { username: currentUser?.uid }).then(() => this.$router.push("/login")).catch(err => console.log(err))
+            store.dispatch("logout", { username: currentUser?.uid }).then(() => router.push("/login")).catch(err => console.log(err))
         }
-        if (error.response.status === 400) {
+        if (status === 400) {
             const currentUser = store.getters.getUser;
-            store.dispatch("logout", { username: currentUser?.uid }).then(() => this.$router.push("/login")).catch(err => console.log(err))
+            store.dispatch("logout", { username: currentUser?.uid }).then(() => router.push("/login")).catch(err => console.log(err))
         }
         return Promise.reject(error);
     }

@@ -133,6 +133,21 @@
                             optionValue="value" />
                     </div>
                 </div>
+                <div class="p-field p-col-12">
+                    <label for="adCaCertificate">{{
+                        $t('settings.server_settings.directory_server_settings.ad_ca_certificate') }}</label>
+                    <Textarea id="adCaCertificate" v-model="adCaCertificate" rows="5" :autoResize="false"
+                        placeholder="-----BEGIN CERTIFICATE-----" style="font-family: monospace;" />
+                    <small>{{ $t('settings.server_settings.directory_server_settings.ad_ca_certificate_help') }}</small>
+                </div>
+                <div class="p-field p-col-12" v-if="adPlainWarning">
+                    <InlineMessage severity="warn">{{
+                        $t('settings.server_settings.directory_server_settings.ad_plain_warning') }}</InlineMessage>
+                </div>
+                <div class="p-field p-col-12" v-if="adUnverifiedWarning">
+                    <InlineMessage severity="warn">{{
+                        $t('settings.server_settings.directory_server_settings.ad_unverified_warning') }}</InlineMessage>
+                </div>
                 <div class="p-field p-col-12 p-grid">
                     <div class="p-col p-as-start">
                         <a class="primary" type="secondary" @click="toggle"
@@ -236,6 +251,7 @@ export default {
             adUseSSL: true,
             adUseTLS: true,
             adAllowSelfSignedCert: true,
+            adCaCertificate: '',
             adHostName: '',
             adAdminPassword: '',
             adIpAddress: '',
@@ -250,6 +266,19 @@ export default {
     },
     components: {
         SettingsPasswordComponet
+    },
+    computed: {
+        hasAdCaCertificate() {
+            return !!(this.adCaCertificate && this.adCaCertificate.trim());
+        },
+        // the AD administrator password crosses the network in clear text
+        adPlainWarning() {
+            return !this.adUseSSL && !this.adUseTLS;
+        },
+        // TLS, but any certificate is trusted
+        adUnverifiedWarning() {
+            return (this.adUseSSL || this.adUseTLS) && this.adAllowSelfSignedCert && !this.hasAdCaCertificate;
+        },
     },
     watch: {
         serverSettings: function (newVal) {
@@ -267,6 +296,7 @@ export default {
                 this.adUseSSL = newVal.adUseSSL;
                 this.adUseTLS = newVal.adUseTLS;
                 this.adAllowSelfSignedCert = newVal.adAllowSelfSignedCert;
+                this.adCaCertificate = newVal.adCaCertificate || '';
                 this.adHostName = newVal.adHostName;
                 this.adAdminPassword = newVal.adAdminPassword;
                 this.adIpAddress = newVal.adIpAddress;
@@ -292,18 +322,22 @@ export default {
             data.append("adDomainName", this.adDomainName);
             data.append("adAdminUserName", this.adAdminUserName);
             data.append("adAdminUserFullDN", this.adAdminUserFullDN);
-            data.append("adAdminPassword", this.adAdminPassword);
+            // the page gets no AD password: empty keeps the stored one
+            data.append("adAdminPassword", this.adAdminPassword || '');
             data.append("adHostName", this.adHostName);
             data.append("adUseSSL", this.adUseSSL);
             data.append("adUseTLS", this.adUseTLS);
             data.append("adAllowSelfSignedCert", this.adAllowSelfSignedCert);
+            data.append("adCaCertificate", this.adCaCertificate || '');
 
             const { response, error } = await serverSettingService.updateLdap(data);
 
             if (error) {
+                const caRefused = error.response && error.response.status == 400;
                 this.$toast.add({
                     severity: 'error',
-                    detail: this.$t('settings.server_settings.directory_server_settings.error_417_update_directory_server_settings'),
+                    detail: this.$t(caRefused ? 'settings.server_settings.directory_server_settings.ad_ca_invalid'
+                        : 'settings.server_settings.directory_server_settings.error_417_update_directory_server_settings'),
                     summary: this.$t("computer.task.toast_summary"),
                     life: 3000
                 });
@@ -340,11 +374,33 @@ export default {
             data.append("adPort", this.adPort);
             data.append("adAdminUserFullDN", this.adAdminUserFullDN);
             data.append("adAdminPassword", this.adAdminPassword);
+            // the check uses the TLS settings of the form, as the saved connection will
+            data.append("adHostName", this.adHostName || '');
+            data.append("adUseSSL", this.adUseSSL);
+            data.append("adUseTLS", this.adUseTLS);
+            data.append("adAllowSelfSignedCert", this.adAllowSelfSignedCert);
+            data.append("adCaCertificate", this.adCaCertificate || '');
 
             const { response, error } = await serverSettingService.checkADConnection(data);
 
             if (error) {
-                if (error.response.status == 406) {
+                if (error.response && error.response.status == 400) {
+                    this.$toast.add({
+                        severity: 'error',
+                        detail: this.$t('settings.server_settings.directory_server_settings.ad_ca_invalid'),
+                        summary: this.$t("computer.task.toast_summary"),
+                        life: 3000
+                    });
+                }
+                else if (error.response && error.response.status == 412) {
+                    this.$toast.add({
+                        severity: 'error',
+                        detail: this.$t('settings.server_settings.directory_server_settings.ad_certificate_failed'),
+                        summary: this.$t("computer.task.toast_summary"),
+                        life: 5000
+                    });
+                }
+                else if (error.response.status == 406) {
                     this.$toast.add({
                         severity: 'error',
                         detail: this.$t('settings.server_settings.directory_server_settings.connection_missing_credentials'),

@@ -56,7 +56,7 @@
                 :label="$t('profile.user_information.update_informations')"
                 icon="pi pi-refresh"
                 class="p-button-sm"
-                @click="showDialog = true"
+                @click="openDialog"
             />
         </div>
         <Dialog :header="$t('computer.task.toast_summary')" v-model:visible="showDialog" 
@@ -66,6 +66,16 @@
                 <span>
                     {{$t('profile.user_information.change_user_info_confirm_message')}}
                 </span>
+                <div v-if="mailChanged" class="p-field p-mt-3">
+                    <label for="currentPassword">{{$t('profile.user_information.mail_change_needs_password')}}</label>
+                    <Password id="currentPassword" toggleMask v-model="currentPassword" :feedback="false"
+                        :placeholder="$t('profile.account_security.old_password')"
+                        :class="currentPasswordMessage ? 'p-invalid': ''"
+                    />
+                    <small v-if="currentPasswordMessage" class="p-error">
+                        {{ currentPasswordMessage }}
+                    </small>
+                </div>
             </div>
             <template #footer>
                 <Button :label="$t('profile.cancel')" icon="pi pi-times" 
@@ -91,6 +101,9 @@ export default {
             sn:null,
             distinguishedName:null,
             mail:null,
+            savedMail:null,
+            currentPassword:null,
+            currentPasswordMessage:null,
             homeDirectory:null,
             createDateStr:null,
             telephoneNumber:null,
@@ -98,18 +111,40 @@ export default {
             showDialog: false
         }
     },
+    computed: {
+        // An empty address is not saved by the server
+        mailChanged() {
+            return !!this.mail && this.mail !== this.savedMail;
+        }
+    },
     methods: {
+        openDialog() {
+            this.currentPassword = null;
+            this.currentPasswordMessage = null;
+            this.showDialog = true;
+        },
+
         async updateProfile() {
+            if (this.mailChanged && !this.currentPassword) {
+                this.currentPasswordMessage = this.$t('profile.account_security.please_write_your_old_password');
+                return;
+            }
+            const mail = this.mail;
+            const mailChanged = this.mailChanged;
             const{response,error} = await profileService.updateProfile({
                 distinguishedName: this.distinguishedName,
                 uid: this.uid,
                 cn: this.cn,
                 sn: this.sn,
-                mail: this.mail,
+                mail,
+                ...(mailChanged && { currentPassword: this.currentPassword }),
                 telephoneNumber: this.telephoneNumber,
                 homePostalAddress: this.homePostalAddress
             });
-            if(error){
+            if(error && mailChanged && error.response?.status === 403){
+                this.currentPasswordMessage = this.$t('profile.account_security.your_old_password_is_wrong');
+            }
+            else if(error){
                 this.$toast.add({
                     severity:'error', 
                     detail: this.$t('profile.user_information.error_profile_update'), 
@@ -126,7 +161,11 @@ export default {
                         summary:this.$t("computer.task.toast_summary"), 
                         life: 3000
                     });
-                this.showDialog = false;
+                    if (mailChanged) {
+                        this.savedMail = mail;
+                    }
+                    this.currentPassword = null;
+                    this.showDialog = false;
                 }
                 else if(response.status == 417){                    
                     this.$toast.add({
@@ -157,6 +196,7 @@ export default {
             this.sn = newVal.sn;
             this.distinguishedName = newVal.distinguishedName;
             this.mail = newVal.attributes.mail;
+            this.savedMail = newVal.attributes.mail;
             this.homeDirectory = newVal.attributes.homeDirectory;
             this.createDateStr = newVal.createDateStr;
             this.telephoneNumber = newVal.telephoneNumber;

@@ -30,7 +30,7 @@
                             :placeholder="type.value=='nameserver' ? '192.168.*.*': 'liderahenk.org.tr'">
                         </InputText>
                         <small v-if="validationDnsName" class="p-error">
-                            {{$t('computer.plugins.network_management.dns_name_warn')}}
+                            {{$t('computer.plugins.network_management.' + validationDnsName)}}
                         </small>
                     </div>
                 </div>
@@ -62,7 +62,7 @@
                     class="p-button-sm p-mr-2"
                     icon="pi pi-plus"
                     :label="$t('computer.plugins.network_management.add')"
-                    @click.prevent="addDNSDialog = true; validationDnsName = false;">
+                    @click.prevent="addDNSDialog = true; validationDnsName = '';">
                 </Button>
             </div>
             <div class="p-field">
@@ -129,6 +129,7 @@
 
 import NetworkDetailDialog from '@/views/ComputerManagement/Plugins/Task/Security/NetworkManagement/Tabs/NetworkDetailDialog.vue'
 import {FilterMatchMode} from 'primevue/api';
+import { isIP, isHostnameList } from '@/utils/validators'
 
 export default {
 
@@ -146,7 +147,7 @@ export default {
             dnsData: [],
             addDNSDialog: false,
             dnsName: '',
-            validationDnsName: false,
+            validationDnsName: '',
             domainTypeList: [
                 {
                     label: this.$t('computer.plugins.network_management.ip_address'), 
@@ -213,20 +214,34 @@ export default {
          * @event sendDnsTask
          */
 
+        /**
+         * returns the translation key of the warning, the same rules are applied by Lider and Ahenk
+         */
+        findDnsWarning() {
+            let value = this.dnsName.trim();
+            if (!value) {
+                return 'dns_name_warn';
+            }
+            if (this.type.value == "search") {
+                return isHostnameList(value) ? '' : 'domain_name_invalid';
+            }
+            return isIP(value) ? '' : 'ip_address_invalid';
+        },
+
         addDNS(){
-            if (!this.dnsName.trim()) {
-                this.validationDnsName = true;
+            this.validationDnsName = this.findDnsWarning();
+            if (this.validationDnsName) {
                 return;
             }
             let commandId = "ADD_DNS";
             let parameterMap = {
-                "ip": this.dnsName,
+                "ip": this.dnsName.trim(),
                 "is_active": true
 			};
             if (this.type.value == "search") {
                 commandId = "ADD_DOMAIN";
                 parameterMap = {
-					"domain": this.dnsName,
+					"domain": this.dnsName.trim(),
 			    };
             }
             this.$emit("sendDnsTask", parameterMap, commandId);
@@ -269,7 +284,7 @@ export default {
                     this.deleteDNSFromTable();
                 } else if (this.message.commandClsId == "ADD_DOMAIN" || this.message.commandClsId == "ADD_DNS"){
                     this.dnsData.push({
-                        "name": this.dnsName,
+                        "name": this.dnsName.trim(),
                         "type": this.type.value,
                         "status": true
                     });
@@ -282,8 +297,8 @@ export default {
         },
 
         dnsName(){
-            if (this.dnsName.trim()) {
-                this.validationDnsName = false;
+            if (this.validationDnsName) {
+                this.validationDnsName = this.findDnsWarning();
             }
         },   
     }

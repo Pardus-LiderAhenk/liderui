@@ -8,7 +8,7 @@
         </div>
         <div class="p-col-12 p-fluid">
             <div class="p-field">
-                <InlineMessage v-if="severity == 'success'" :severity="success" style="text-align:left;">
+                <InlineMessage v-if="severity == 'success'" severity="success" style="text-align:left;">
                    {{$t('login.reset_password_inline_message_success')}} <a href='/login'> {{$t('login.login_message')}}</a>
                 </InlineMessage>
                 <InlineMessage v-else :severity="severity" style="text-align:left;">

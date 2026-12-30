@@ -9,9 +9,9 @@ const adSearchEntryGroupUrl = "/api/ad/search-entry-group";
 const adAddMemberToAdGroupUrl = "/api/ad/add-member-to-ad-group";
 const adAddUserToAdUrl = "/api/ad/add-user-to-ad";
 const adEntryUrl = "/api/ad/entry";
-const moveAdUserToLdapUrl = "/api/ad/move-ad-user-to-ldap";
-const syncGroupFromAdToLdapUrl = "/api/ad/sync-group-from-ad-to-ldap";
-const syncUserFromAdToLdapUrl = "/api/ad/sync-user-from-ad-to-ldap";
+// const moveAdUserToLdapUrl = "/api/ad/move-ad-user-to-ldap";
+// const syncGroupFromAdToLdapUrl = "/api/ad/sync-group-from-ad-to-ldap";
+// const syncUserFromAdToLdapUrl = "/api/ad/sync-user-from-ad-to-ldap";
 const adConfigurations = "/api/ad/configurations";
 const adChildUserUrl = "/api/ad/child-user";
 const adSearchEntryUserUrl = "/api/ad/search-entry-user";
@@ -105,32 +105,32 @@ class AdManagementService{
         }
     }
 
-    async moveAdUserToLdap(params) {
-        try {
-            const response = await axios.post(moveAdUserToLdapUrl, params);
-            return { response };
-        } catch (error) {
-            return { error: error }
-        }
-    }
+    // async moveAdUserToLdap(params) {
+        // try {
+            // const response = await axios.post(moveAdUserToLdapUrl, params);
+            // return { response };
+        // } catch (error) {
+            // return { error: error }
+        // }
+    // }
 
-    async syncGroupFromAdToLdap(params) {
-        try {
-            const response = await axios.post(syncGroupFromAdToLdapUrl, params);
-            return { response };
-        } catch (error) {
-            return { error: error }
-        }
-    }
+    // async syncGroupFromAdToLdap(params) {
+        // try {
+            // const response = await axios.post(syncGroupFromAdToLdapUrl, params);
+            // return { response };
+        // } catch (error) {
+            // return { error: error }
+        // }
+    // }
 
-    async syncUserFromAdToLdap(params) {
-        try {
-            const response = await axios.post(syncUserFromAdToLdapUrl, params);
-            return { response };
-        } catch (error) {
-            return { error: error }
-        }
-    }
+    // async syncUserFromAdToLdap(params) {
+        // try {
+            // const response = await axios.post(syncUserFromAdToLdapUrl, params);
+            // return { response };
+        // } catch (error) {
+            // return { error: error }
+        // }
+    // }
     
     async configuration() {
         try {

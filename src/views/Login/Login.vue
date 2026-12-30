@@ -11,6 +11,9 @@
              <form @submit.prevent="login()" class="p-fluid" >
                 <div class="card" style="background: #e7f2f8;">
                     <div class="p-fluid">
+                        <InlineMessage v-if="insecure" severity="warn" class="p-field" style="text-align:left;">
+                            {{$t('login.insecure_connection')}}
+                        </InlineMessage>
                         <span class="p-field p-input-icon-left">
                             <i class="pi pi-user" />
                             <InputText type="text" style="background: #e3e6e9;"
@@ -87,6 +90,7 @@
 
 <script>
 import InputText from 'primevue/inputtext';
+import { isInsecure } from '@/utils/connection';
 
 export default {
     data() {
@@ -102,7 +106,8 @@ export default {
             otpCodeDialog: false,
             otpExpiryDuration: null,
             timer: null,
-            loading: false
+            loading: false,
+            pageLocation: window.location
         }
     },
 
@@ -133,7 +138,7 @@ export default {
                         this.$router.push("/dashboard");
                     }
                 }).catch(err => {
-                    if (err.response.status === 422) {
+                    if (err.response && err.response.status === 422) {
                     this.$toast.add({
                         severity:'error', 
                         detail: this.$t('login.login_email_error') + "\n"+err, 
@@ -204,6 +209,10 @@ export default {
     },
 
     computed: {
+        // the password goes readable over plain HTTP (ZA-26122216004); signing in stays possible
+        insecure() {
+            return isInsecure(this.pageLocation);
+        },
         formattedOtpExpiry() {
             const totalSeconds = Math.floor(this.otpExpiryDuration / 1000);
             const minutes = Math.floor(totalSeconds / 60);

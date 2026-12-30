@@ -115,6 +115,7 @@ import { mapGetters } from "vuex"
 import Chart from 'primevue/chart'
 import { ref } from 'vue';
 import ChartDataLabels from 'chartjs-plugin-datalabels'
+import { parseDiskList } from "@/utils/agentData";
 
 
 export default {
@@ -209,8 +210,6 @@ export default {
         this.devices = arrg["Device"]
         this.disk = [];
         this.hddDisk  = [];
-        var hddDiskTotal = [];
-        var ssdDiskTotal = [];
         var totalDisk = arrg["Total Disc"]/1000;
         var usedDisk = (arrg["Usage Disc"]/1000).toFixed(2);
         var availableDisk = (totalDisk - usedDisk).toFixed(2);
@@ -222,22 +221,8 @@ export default {
           }
         );
 
-        if(arrg["hardware.disk.hdd.info"]){
-          for (let index = 0; index < (eval(arrg["hardware.disk.hdd.info"]).length); index++) {
-            let element = (eval(arrg["hardware.disk.hdd.info"])[index]);
-            hddDiskTotal.push(element);
-          }
-        }
-        if(arrg["hardware.disk.ssd.info"]){
-          for (let index = 0; index < (eval(arrg["hardware.disk.ssd.info"]).length); index++) {
-            let element = eval(arrg["hardware.disk.ssd.info"])[index];
-            ssdDiskTotal.push(element);
-          }
-        }
-
-        this.hddDisk = hddDiskTotal || [];
-        this.hddDisk = this.hddDisk.concat(ssdDiskTotal || []);
-        this.hddDisk = eval(this.hddDisk);
+        this.hddDisk = parseDiskList(arrg["hardware.disk.hdd.info"])
+          .concat(parseDiskList(arrg["hardware.disk.ssd.info"]));
 
         this.hddDisk.map(element => {
           element.available = this.diskAvaibleArea(element.total,element.used);

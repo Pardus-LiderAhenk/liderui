@@ -32,6 +32,7 @@
 </template>
 
 <script>
+import { tunnelUrl } from '@/utils/connection';
 import Guacamole from "@ismailbasaran/guacamole-common-js";
 import GuacMouse from "./lib/GuacMouse";
 import states from "./lib/states";
@@ -41,7 +42,7 @@ import Modal from "./lib/Modal";
 
 Guacamole.Mouse = GuacMouse.mouse;
 
-const httpUrl = `http://${location.host}/tunnel`;
+const httpUrl = tunnelUrl(location);
 
 export default {
   components: {

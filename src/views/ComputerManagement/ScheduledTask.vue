@@ -747,7 +747,7 @@
         params.append("id", this.selectedCommand.id);
         params.append("cronExpression", scheduledParam);
         const { response, error} = await  scheduledTaskReportService.scheduledTaskUpdate(params);
-        if (response.status == 200 ){
+        if (!error && response.status == 200 ){
           if(response.data != null) {
             this.tasks = this.tasks.filter(command => command.id != response.data.body.id);
             this.tasks.push(response.data.body);
@@ -759,7 +759,7 @@
             });
           }
       }
-        else if(response.status == 400){
+        else if(error){
           this.$toast.add({
             severity:'error', 
             detail: this.$t('reports.scheduled_task_report.error_scheduled_update'),

@@ -4,7 +4,8 @@
       <div class="p-col-12 p-md-6 p-lg-5">
         <usb-management 
           v-if="usbManagementState && isExistPrivilege('ROLE_DEVICE_MANAGEMENT')" 
-            class="plugin-card" :pluginTask="pluginTaskUsbManagement">
+            class="plugin-card" :pluginTask="pluginTaskUsbManagement"
+            :isGroup="false">
         </usb-management>
       </div>
       <div class="p-col-12 p-md-6 p-lg-7">

@@ -42,6 +42,15 @@
                 <div class="p-col-4"><b>{{$t('reports.detailed_agent_report.active_or_passive')}}</b></div>
                 <div v-if="selectedAgent.agentStatus == 'Active'" class="p-col-8">{{$t('reports.detailed_agent_report.active')}}</div>
                 <div v-if="selectedAgent.agentStatus == 'Passive'" class="p-col-8">{{$t('reports.detailed_agent_report.passive')}}</div>
+                
+                <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
+                <div class="p-col-4"><b>{{$t('reports.detailed_agent_report.created_by')}}</b></div>
+                <div class="p-col-8">{{ selectedAgent.createdBy }}</div>
+                <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
+                <div class="p-col-4"><b>{{$t('reports.detailed_agent_report.updated_by')}}</b></div>
+                <div class="p-col-8">{{ selectedAgent.updatedBy }}</div>
+                
+                
                 <Divider class="p-mt-0 p-pt-0 p-mb-0 p-pb-0" />
                 <div class="p-col-4"><b>{{$t('reports.detailed_agent_report.create_date')}}</b></div>
                 <div class="p-col-8">{{ selectedAgent.createDate }}</div>
@@ -173,6 +182,7 @@
 
 
 <script>
+import { parseDiskList } from "@/utils/agentData";
 /**
  * Agent Detail Dialog
  * @see {@link http://www.liderahenk.org.tr/}
@@ -239,10 +249,10 @@ export default {
 
         getDiskList() {
             let disksList = [];
-            let hddList = this.getPropertyValue(this.selectedAgent.properties,"hardware.disk.hdd.info") || [];
-            hddList = eval(hddList);
-            let ssdList = this.getPropertyValue(this.selectedAgent.properties,"hardware.disk.ssd.info") || [];
-            ssdList = eval(ssdList);
+            let hddList = this.getPropertyValue(this.selectedAgent.properties,"hardware.disk.hdd.info");
+            hddList = parseDiskList(hddList);
+            let ssdList = this.getPropertyValue(this.selectedAgent.properties,"hardware.disk.ssd.info");
+            ssdList = parseDiskList(ssdList);
             
             disksList = disksList.concat(hddList);
             disksList = disksList.concat(ssdList);
